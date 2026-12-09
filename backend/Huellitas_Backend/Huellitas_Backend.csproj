@@ -19,8 +19,4 @@
     <ProjectReference Include="..\Huellitas_Backend.Datos\Huellitas_Backend.Datos.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Controllers\" />
-  </ItemGroup>
-
 </Project>
