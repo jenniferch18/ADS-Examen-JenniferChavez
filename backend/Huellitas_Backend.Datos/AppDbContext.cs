@@ -1,6 +1,5 @@
 ﻿using Huellitas_Backend.Datos.Models;
 using Microsoft.EntityFrameworkCore;
-using System.Reflection.Emit;
 
 namespace Huellitas_Backend.Datos;
 
@@ -19,5 +18,6 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        modelBuilder.Sembrar();
     }
 }
