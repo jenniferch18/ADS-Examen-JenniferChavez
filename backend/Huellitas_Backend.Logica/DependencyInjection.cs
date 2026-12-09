@@ -12,6 +12,7 @@ public static class DependencyInjection
         services.AddScoped<IEspecialidadService, EspecialidadService>();
         services.AddScoped<IVeterinarioService, VeterinarioService>();
         services.AddScoped<IServicioService, ServicioService>();
+        services.AddScoped<ICitaService, CitaService>();
         return services;
     }
 }
