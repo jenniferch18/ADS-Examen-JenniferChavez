@@ -9,6 +9,9 @@ public static class DependencyInjection
     {
         services.AddScoped<IDuenoService, DuenoService>();
         services.AddScoped<IMascotaService, MascotaService>();
+        services.AddScoped<IEspecialidadService, EspecialidadService>();
+        services.AddScoped<IVeterinarioService, VeterinarioService>();
+        services.AddScoped<IServicioService, ServicioService>();
         return services;
     }
 }
