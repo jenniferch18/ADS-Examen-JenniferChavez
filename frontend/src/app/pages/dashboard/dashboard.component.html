@@ -1,0 +1,80 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="crumb">HUELLITAS DE AMOR / DASHBOARD</div>
+      <h1>Dashboard</h1>
+      <p class="subtitle">Resumen de la clínica al {{ hoy }}</p>
+    </div>
+  </div>
+
+  @if (resumen(); as r) {
+    <div class="stats">
+      <div class="card stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-label">Citas de hoy</div>
+        <div class="stat-value">{{ r.citasHoy }}</div>
+        <div class="stat-foot">{{ r.citasProgramadas }} programadas en total</div>
+      </div>
+
+      <div class="card stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-label">Ingresos (citas completadas)</div>
+        <div class="stat-value">{{ moneda(r.ingresosCompletadas) }}</div>
+        <div class="stat-foot">Acumulado</div>
+      </div>
+
+      <div class="card stat-card">
+        <div class="stat-icon">🐾</div>
+        <div class="stat-label">Mascotas registradas</div>
+        <div class="stat-value">{{ r.totalMascotas }}</div>
+        <div class="stat-foot">{{ r.totalDuenos }} dueños</div>
+      </div>
+
+      <div class="card stat-card">
+        <div class="stat-icon">🩺</div>
+        <div class="stat-label">Veterinarios</div>
+        <div class="stat-value">{{ r.totalVeterinarios }}</div>
+        <div class="stat-foot">{{ r.totalServicios }} servicios disponibles</div>
+      </div>
+    </div>
+  }
+
+  @if (reporte(); as rep) {
+    <div class="card">
+      <div class="card-title">Citas de hoy</div>
+
+      @if (rep.citas.length === 0) {
+        <p class="empty">No hay citas programadas para hoy.</p>
+      } @else {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Hora</th>
+                <th>Mascota</th>
+                <th>Dueño</th>
+                <th>Veterinario</th>
+                <th>Servicios</th>
+                <th>Estado</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of rep.citas; track c.citaId) {
+                <tr>
+                  <td>{{ c.hora }}</td>
+                  <td>{{ c.mascota }}</td>
+                  <td>{{ c.dueno }}</td>
+                  <td>{{ c.veterinario }}</td>
+                  <td>{{ c.servicios }}</td>
+                  <td><span [class]="claseEstado(c.estado)">{{ c.estado }}</span></td>
+                  <td>{{ moneda(c.total) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+</div>
