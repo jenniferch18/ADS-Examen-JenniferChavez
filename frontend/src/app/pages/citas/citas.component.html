@@ -1,1 +1,178 @@
-<p>citas works!</p>
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="crumb">HUELLITAS DE AMOR / CITAS</div>
+      <h1>Citas</h1>
+      <p class="subtitle">Agenda de atención de las mascotas</p>
+    </div>
+    <button class="btn btn-primary" (click)="nuevo()">+ Agendar cita</button>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <input class="input" type="date" [(ngModel)]="filtroFecha" (change)="cargar()" />
+
+      <select class="input" [(ngModel)]="filtroVeterinario" (change)="cargar()">
+        <option [ngValue]="''">Todos los veterinarios</option>
+        @for (v of veterinarios(); track v.id) {
+          <option [ngValue]="v.id">{{ v.nombre }} {{ v.apellido }}</option>
+        }
+      </select>
+
+      <select class="input" [(ngModel)]="filtroEstado" (change)="cargar()">
+        <option value="">Todos los estados</option>
+        <option value="Programada">Programada</option>
+        <option value="Completada">Completada</option>
+        <option value="Cancelada">Cancelada</option>
+      </select>
+
+      <button class="btn btn-outline btn-sm" (click)="limpiarFiltros()">Limpiar filtros</button>
+    </div>
+
+    @if (cargando()) {
+      <p class="empty">Cargando...</p>
+    } @else if (citas().length === 0) {
+      <p class="empty">No hay citas para mostrar.</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Fecha y hora</th>
+              <th>Mascota</th>
+              <th>Dueño</th>
+              <th>Veterinario</th>
+              <th>Servicios</th>
+              <th>Estado</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of citas(); track c.id) {
+              <tr>
+                <td>{{ fechaTexto(c.fechaHora) }}</td>
+                <td>{{ c.mascotaNombre }}</td>
+                <td>{{ c.duenoNombre }}</td>
+                <td>{{ c.veterinarioNombre }}</td>
+                <td>{{ serviciosTexto(c) }}</td>
+                <td><span [class]="claseEstado(c.estado)">{{ c.estado }}</span></td>
+                <td>{{ moneda(c.total) }}</td>
+                <td class="acciones">
+                  <button class="btn btn-outline btn-sm" (click)="editar(c)">Editar</button>
+                  <button class="btn btn-outline btn-sm" (click)="pedirEliminar(c)">Eliminar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  @if (mostrarFormulario()) {
+    <div class="modal-backdrop">
+      <div class="modal">
+        <h2>{{ editandoId() === null ? 'Agendar cita' : 'Editar cita' }}</h2>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Mascota <span>*</span></label>
+            <select class="input" [(ngModel)]="mascotaId" [class.invalid]="error(mascotaId)">
+              <option [ngValue]="''">Seleccione...</option>
+              @for (m of mascotas(); track m.id) {
+                <option [ngValue]="m.id">{{ m.nombre }} ({{ m.duenoNombre }})</option>
+              }
+            </select>
+            @if (error(mascotaId)) {
+              <span class="field-error">Seleccione una mascota.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label>Veterinario <span>*</span></label>
+            <select class="input" [(ngModel)]="veterinarioId" [class.invalid]="error(veterinarioId)">
+              <option [ngValue]="''">Seleccione...</option>
+              @for (v of veterinarios(); track v.id) {
+                <option [ngValue]="v.id">{{ v.nombre }} {{ v.apellido }} - {{ v.especialidadNombre }}</option>
+              }
+            </select>
+            @if (error(veterinarioId)) {
+              <span class="field-error">Seleccione un veterinario.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label>Fecha y hora <span>*</span></label>
+            <input class="input" type="datetime-local" [(ngModel)]="fechaHora" [class.invalid]="error(fechaHora)" />
+            @if (error(fechaHora)) {
+              <span class="field-error">La fecha y hora son obligatorias.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label>Estado</label>
+            <select class="input" [(ngModel)]="estado">
+              <option value="Programada">Programada</option>
+              <option value="Completada">Completada</option>
+              <option value="Cancelada">Cancelada</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label>Observaciones</label>
+            <input class="input" type="text" maxlength="500" [(ngModel)]="observaciones" />
+          </div>
+        </div>
+
+        <div class="card-title" style="margin-top: 22px">Servicios de la cita</div>
+
+        @for (linea of detalles(); track $index) {
+          <div class="linea">
+            <select class="input" [(ngModel)]="linea.servicioId" [class.invalid]="error(linea.servicioId)">
+              <option [ngValue]="''">Seleccione un servicio...</option>
+              @for (s of servicios(); track s.id) {
+                <option [ngValue]="s.id">{{ s.nombre }} - {{ moneda(s.precio) }}</option>
+              }
+            </select>
+            <input class="input cantidad" type="number" min="1" max="20" [(ngModel)]="linea.cantidad" />
+            <span class="subtotal">{{ moneda(subtotal(linea)) }}</span>
+            <button type="button" class="btn btn-outline btn-sm" (click)="quitarLinea($index)" [disabled]="detalles().length === 1">
+              Quitar
+            </button>
+          </div>
+        }
+
+        <button type="button" class="btn btn-outline btn-sm" (click)="agregarLinea()">+ Agregar servicio</button>
+
+        <div class="total-box">
+          <span>Total de la cita</span>
+          <strong>{{ moneda(total()) }}</strong>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" (click)="cancelar()">Cancelar</button>
+          <button type="button" class="btn btn-primary" (click)="guardar()" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando...' : 'Guardar cita' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (citaAEliminar(); as cita) {
+    <div class="modal-backdrop">
+      <div class="modal modal-sm">
+        <h2>Confirmar eliminación</h2>
+        <p>
+          ¿Desea eliminar la cita de <strong>{{ cita.mascotaNombre }}</strong> del
+          {{ fechaTexto(cita.fechaHora) }}? Esta acción no se puede deshacer.
+        </p>
+        <div class="modal-actions">
+          <button class="btn btn-outline" (click)="cancelarEliminar()">Cancelar</button>
+          <button class="btn btn-danger" (click)="confirmarEliminar()">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
