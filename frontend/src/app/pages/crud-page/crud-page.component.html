@@ -1,1 +1,122 @@
-<p>crud-page works!</p>
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="crumb">HUELLITAS DE AMOR / {{ config.titulo.toUpperCase() }}</div>
+      <h1>{{ config.titulo }}</h1>
+      <p class="subtitle">{{ config.subtitulo }}</p>
+    </div>
+    <button class="btn btn-primary" (click)="nuevo()">+ Nuevo registro</button>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <input
+        class="input input-search"
+        type="text"
+        placeholder="Buscar..."
+        [value]="buscar"
+        (input)="alBuscar($event)"
+      />
+    </div>
+
+    @if (cargando()) {
+      <p class="empty">Cargando...</p>
+    } @else if (filas().length === 0) {
+      <p class="empty">No hay registros para mostrar.</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              @for (col of config.columnas; track col.clave) {
+                <th>{{ col.etiqueta }}</th>
+              }
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of filas(); track fila.id) {
+              <tr>
+                @for (col of config.columnas; track col.clave) {
+                  <td>{{ valorCelda(fila, col) }}</td>
+                }
+                <td class="acciones">
+                  <button class="btn btn-outline btn-sm" (click)="editar(fila)">Editar</button>
+                  <button class="btn btn-outline btn-sm" (click)="pedirEliminar(fila)">Eliminar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  @if (mostrarFormulario()) {
+    <div class="modal-backdrop">
+      <div class="modal">
+        <h2>{{ editandoId() === null ? 'Nuevo registro' : 'Editar registro' }}</h2>
+
+        <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+          <div class="form-grid">
+            @for (campo of config.campos; track campo.clave) {
+              <div class="field" [class.full]="campo.completo">
+                <label>
+                  {{ campo.etiqueta }}
+                  @if (campo.requerido) {
+                    <span> *</span>
+                  }
+                </label>
+
+                @if (campo.tipo === 'select') {
+                  <select
+                    class="input"
+                    [formControlName]="campo.clave"
+                    [class.invalid]="mensajeCampo(campo)"
+                  >
+                    <option [ngValue]="''">Seleccione...</option>
+                    @for (o of opcionesDe(campo); track $index) {
+                      <option [ngValue]="valorOpcion(campo, o)">{{ textoOpcion(campo, o) }}</option>
+                    }
+                  </select>
+                } @else {
+                  <input
+                    class="input"
+                    [type]="campo.tipo"
+                    [formControlName]="campo.clave"
+                    [attr.step]="campo.paso ?? null"
+                    [class.invalid]="mensajeCampo(campo)"
+                  />
+                }
+
+                @if (mensajeCampo(campo)) {
+                  <span class="field-error">{{ mensajeCampo(campo) }}</span>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline" (click)="cancelar()">Cancelar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+              {{ guardando() ? 'Guardando...' : 'Guardar' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  @if (filaAEliminar(); as fila) {
+    <div class="modal-backdrop">
+      <div class="modal modal-sm">
+        <h2>Confirmar eliminación</h2>
+        <p>¿Desea eliminar <strong>{{ nombreFila(fila) }}</strong>? Esta acción no se puede deshacer.</p>
+        <div class="modal-actions">
+          <button class="btn btn-outline" (click)="cancelarEliminar()">Cancelar</button>
+          <button class="btn btn-danger" (click)="confirmarEliminar()">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
