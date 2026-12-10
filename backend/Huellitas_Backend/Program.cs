@@ -1,10 +1,28 @@
 using Huellitas_Backend.Datos;
 using Huellitas_Backend.Infrastructure;
 using Huellitas_Backend.Logica;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var mensajes = context.ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage)
+                .Where(m => !string.IsNullOrWhiteSpace(m));
+
+            return new BadRequestObjectResult(new
+            {
+                status = StatusCodes.Status400BadRequest,
+                mensaje = string.Join(" ", mensajes)
+            });
+        };
+    });
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddDatos(builder.Configuration);
