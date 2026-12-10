@@ -1,0 +1,27 @@
+.resumen {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.resumen-item {
+  flex: 1;
+  min-width: 200px;
+  background: var(--primary-soft);
+  border-radius: 14px;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.resumen-item span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.resumen-item strong {
+  font-size: 24px;
+  color: var(--primary);
+}

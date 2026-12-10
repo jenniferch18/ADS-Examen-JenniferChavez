@@ -1,1 +1,64 @@
-<p>reportes works!</p>
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="crumb">HUELLITAS DE AMOR / REPORTES</div>
+      <h1>Reporte del día</h1>
+      <p class="subtitle">Citas con mascota, dueño, veterinario y servicios</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <input class="input" type="date" [(ngModel)]="fecha" (change)="cargar()" />
+      <button class="btn btn-outline btn-sm" (click)="irHoy()">Hoy</button>
+    </div>
+
+    @if (reporte(); as rep) {
+      <div class="resumen">
+        <div class="resumen-item">
+          <span>Total de citas</span>
+          <strong>{{ rep.totalCitas }}</strong>
+        </div>
+        <div class="resumen-item">
+          <span>Ingresos del día (sin canceladas)</span>
+          <strong>{{ moneda(rep.totalIngresos) }}</strong>
+        </div>
+      </div>
+
+      @if (cargando()) {
+        <p class="empty">Cargando...</p>
+      } @else if (rep.citas.length === 0) {
+        <p class="empty">No hay citas para la fecha seleccionada.</p>
+      } @else {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Hora</th>
+                <th>Mascota</th>
+                <th>Dueño</th>
+                <th>Veterinario</th>
+                <th>Servicios</th>
+                <th>Estado</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of rep.citas; track c.citaId) {
+                <tr>
+                  <td>{{ c.hora }}</td>
+                  <td>{{ c.mascota }}</td>
+                  <td>{{ c.dueno }}</td>
+                  <td>{{ c.veterinario }}</td>
+                  <td>{{ c.servicios }}</td>
+                  <td><span [class]="claseEstado(c.estado)">{{ c.estado }}</span></td>
+                  <td>{{ moneda(c.total) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </div>
+</div>
